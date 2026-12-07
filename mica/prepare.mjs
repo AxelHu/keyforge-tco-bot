@@ -1,15 +1,30 @@
-/** Bind an independently supplied compatible referee and build its starter curriculum. */
+/** Verify the released referee and bind a local starter curriculum. */
 import fs from 'node:fs';
 import path from 'node:path';
+import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {loadRuntime} from './prepared/training/v3/node/runtime.mjs';
 const root = path.dirname(fileURLToPath(import.meta.url));
 const prepared = path.join(root, 'prepared');
 const cache = path.join(root, '.local');
-if (process.argv.length !== 3) throw Error('Usage: node mica/prepare.mjs PATH_TO_REFEREE_BUNDLE');
-const data = fs.realpathSync(process.argv[2]);
+const assets = path.resolve(process.argv[2] ?? path.join(cache, 'assets'));
+const manifest = JSON.parse(fs.readFileSync(path.join(root, 'release.json')));
+const name = 'referee-v1.4.tar.gz';
+const archive = path.join(assets, name);
 const hash = data => createHash('sha256').update(data).digest('hex');
+const expected = manifest.files[name];
+if (hash(fs.readFileSync(archive)) !== expected) throw Error('Frozen referee checksum mismatch');
+fs.mkdirSync(cache, {recursive:true});
+const data = path.join(cache, expected);
+if (!fs.existsSync(data)) {
+  const temp = fs.mkdtempSync(path.join(cache, 'referee-'));
+  try {
+    execFileSync('tar', ['-xzf', archive, '-C', temp]);
+    try { fs.renameSync(temp, data); }
+    catch (error) { if (!fs.existsSync(data)) throw error; }
+  } finally { fs.rmSync(temp, {recursive:true, force:true}); }
+}
 const write = (file, data) => {
   const temp = file + '.' + process.pid + '.tmp';
   fs.writeFileSync(temp, JSON.stringify(data, null, 2) + '\n');

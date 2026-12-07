@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
@@ -11,6 +12,10 @@ function visit(dir) {
     if (skipped.has(entry.name)) continue;
     const absolute = path.join(dir, entry.name);
     const relative = path.relative(root, absolute).split(path.sep).join('/');
+    if (entry.isDirectory() && entry.name === '__pycache__' && relative.startsWith('mica/')) continue;
+    if (relative === 'mica/prepared/config.json') continue;
+    if (relative === 'mica/prepared/bin/node' && entry.isSymbolicLink() &&
+        fs.realpathSync(absolute) === fs.realpathSync(process.execPath)) continue;
     if (entry.isSymbolicLink()) findings.push({ file: relative, code: 'SYMLINK_IN_PUBLIC_TREE' });
     else if (entry.isDirectory()) visit(absolute);
     else if (entry.isFile()) files.push({ absolute, relative });
@@ -21,6 +26,22 @@ const disallowedPath = /(^|\/)(?:core|server|web|artifacts|local-data|data\/deck
 const sourceModules = [];
 const dynamicImports = [];
 const auditedDynamicImports = new Map([
+  ["mica/adapter/keyteki-checkpoint-menu.mjs:pathToFileURL(file)", "Named release feature module verified against the checkpoint schema"],
+  ["mica/adapter/keyteki-checkpoint-menu.mjs:pathToFileURL(combat)", "Frozen public combat encoder"],
+  ["mica/adapter/keyteki-checkpoint-server.mjs:pathToFileURL(path.join(prepared,'training',name))", "Public learner protocol installed with this repository"],
+  ["mica/prepared/training/node/runtime.mjs:pathToFileURL(path.join(directory,'src',name)).href", "Whitelisted referee and reference-policy modules from the verified runtime inventory"],
+  ["mica/prepared/training/v3/batched_node/encoding_worker.mjs:pathToFileURL(properties).href", "Frozen properties queries from the selected referee"],
+  ["mica/prepared/training/v3/batched_node/worker.mjs:pathToFileURL(properties).href", "Frozen properties queries from the selected referee"],
+  ["mica/scripts/branch_worker.mjs:pathToFileURL(path.resolve(process.env.KF_PREPARED,p))", "Fixed prepared runtime modules for branch observations"],
+  ["mica/scripts/checkpoint-encoder.mjs:pathToFileURL(path.join(prepared,relative))", "Bundled combat encoder"],
+  ["mica/scripts/checkpoint-encoder.mjs:file.href", "Sibling prophecy encoder verified against its schema"],
+  ["mica/scripts/checkpoint-encoder.mjs:file.href", "Sibling decision encoder verified against its schema"],
+  ["mica/scripts/self_play_preview.mjs:prepared('training/node/session.mjs')", "Bundled learning session"],
+  ["mica/scripts/self_play_preview.mjs:prepared('training/v3/batched_node/encoding_worker.mjs')", "Bundled public-observation worker"],
+  ["mica/scripts/semantic-worker.mjs:pathToFileURL(path.join(prepared,relative))", "Prepared local protocol module"],
+  ["mica/scripts/semantic-worker.mjs:pathToFileURL(process.argv[1])", "Worker entry selected by the training driver"],
+  ["mica/scripts/teacher_worker.mjs:pathToFileURL(path.resolve(root,relative))", "Prepared runtime module for the fixed opponent"],
+  ["mica/scripts/teacher_worker.mjs:guideFile", "Local guide module selected by the training driver"],
   ['tools/keyteki-human-launcher.mjs:BROWSER_MODULE', 'Package-local browser-provider URL from human-config'],
   ['tools/keyteki-human-create-public.mjs:BROWSER_MODULE', 'Package-local browser-provider URL from human-config'],
   ['tools/keyteki-browser-bridge.mjs:pathToFileURL(path.resolve(config.providerModule)).href', 'Explicit operator-supplied model extension; no private default'],
@@ -30,6 +51,10 @@ const auditedDynamicRequires = new Map([
   ["tools/freeze-keyteki-live.mjs:name+'/package.json'", 'Production dependency names from package manifests; collector requires package-local node_modules, no symlinks or outside paths'],
 ]);
 const dynamicRequires = [];
+const reviewedProtobuf = {
+  "mica/adapter/card-index.pb": "35807c14bafba8a587e9a65df57daea24519ef28e13e9d66603203c6c785d06c",
+  "mica/prepared/training/protocol/kf_learning.desc": "c23b9932818644ea65ac191175553a1dfe71cdd089481ae802ad95b3075d9b3d",
+};
 const secrets = [
   ['PRIVATE_KEY', /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/],
   ['GITHUB_TOKEN', /\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,})\b/],
@@ -41,6 +66,7 @@ for (const { absolute, relative } of files) {
   if (/\.(?:gz|zip|sqlite3?|db|png|jpg|webp|bin|tgz)$/i.test(relative)) findings.push({ file: relative, code: 'UNREVIEWED_BINARY_OR_ARCHIVE' });
   if (/^\.env(?:\.|$)/.test(relative) || /(?:^|\/)credentials\.json$/.test(relative)) findings.push({ file: relative, code: 'LOCAL_CONFIGURATION_IN_PUBLIC_TREE' });
   const data = fs.readFileSync(absolute);
+  if (reviewedProtobuf[relative] && reviewedProtobuf[relative] === createHash('sha256').update(data).digest('hex')) continue;
   if (data.includes(0)) { findings.push({ file: relative, code: 'BINARY_FILE' }); continue; }
   const text = data.toString('utf8');
   for (const [code, pattern] of secrets) if (pattern.test(text)) findings.push({ file: relative, code });

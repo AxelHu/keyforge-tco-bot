@@ -5,8 +5,7 @@ Keyteki-compatible servers. It includes the strategy host, native player-view
 adapter, browser bridge, watchdog, room lifecycle and sequential game campaigns.
 
 This is a standalone extraction of the client and strategy components, including
-the static card knowledge used by the strategies. The private KeyForge rules
-engine, game server, game UI and historical match data are not included.
+the static card knowledge used by the strategies. The Mica release ships its frozen referee separately for local self-play. Online games use the remote server’s rulings.
 
 [中文说明](README.md) · [Architecture](docs/architecture.md) ·
 [Card knowledge](docs/card-knowledge.md) · [Operations](docs/operations.md) ·
@@ -168,7 +167,7 @@ Strategies are heuristics over the current observation. The remote server
 remains the authority for legality and game resolution. The default knowledge
 pack preserves all 2,546 static definitions from the predecessor catalog, `summary` text and
 `ruleInterpretations` annotations used by the strategies. These are read-only
-strategy inputs; this package does not include a local game rules engine.
+strategy inputs. Local Mica self-play uses the separate frozen referee asset.
 
 The evaluator supports a bounded set of effects. Retaining a complete card
 definition does not certify every interaction or treat unknown effects as a

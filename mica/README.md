@@ -23,8 +23,8 @@ Mica 是一项 KeyForge 循环策略研究。模型从当前玩家能看到的�
 npm ci
 npm run build
 npm ci --prefix mica/prepared/training/node
-python3.11 -m venv .venv
-. .venv/bin/activate
+python3.11 -m venv mica/.local/venv
+. mica/.local/venv/bin/activate
 python -m pip install -r mica/requirements.txt
 gh release download mica-v1.4-50824 -R AxelHu/keyforge-tco-bot \
   -p main-50789.pt -p main-parent.pt -p example-rollouts.zip -D mica/.local/assets
@@ -80,14 +80,16 @@ v1.4 主线可训练参数为 **5,167,814**，循环状态宽度为 **416**。�
 
 主线每批安排 112 局，同时训练两个座位。采集端保存实际出牌时的策略概率，学习端利用 V-trace 修正策略版本差异。目标 KL 为 0.01，学习率随实测策略变化调整。辅助信号用公开的钥匙差校正优势估计，价值头仍学习终局胜负。推理、回放更新和牌桌演示均可直接用上述发布物运行。
 
-### 使用自己的裁判采集新对局
+### 用冻结裁判生成新的自对局
 
-独立自对局采集和完整对手评测需要兼容的规则裁判。规则执行接口是 [runtime.mjs](prepared/training/node/runtime.mjs) 及 [session.mjs](prepared/training/node/session.mjs)，项目当前的公开范围见 [NOTICE](../NOTICE.md)。已经有兼容裁判的开发者可以提供一个目录，内含 `settings.json`、`inputs/{runtime,source.json,pool.json}` 和示例课表的 `example/{pool.json,groups.json}`。`runtime` 提供 engine 和 policy 的构建产物，`source.json` 逐文件校验它们，`groups.json` 给出各系列的 train、validation、test、probe 套牌索引。
+Release 另附规则裁判和参考对手。裁判在本机推进游戏，策略只看到对应座位的观察。示例池包含 11 个系列的 88 套牌，每个系列有 4 套训练、2 套验证和 2 套测试牌。下面的命令会核对发行包的 SHA-256 及运行文件清单，生成全新的四局双席轨迹，再用它们更新模型。下一次独立实验可以更换 `--seed` 及输出目录。
 
 ```sh
-node mica/prepare.mjs /path/to/compatible-referee
+gh release download mica-v1.4-50824 -R AxelHu/keyforge-tco-bot \
+  -p referee-v1.4.tar.gz -D mica/.local/assets
+node mica/prepare.mjs
 python mica/run.py train --out mica/.local/selfplay --games 4 --rounds 1 --workers 1
 python mica/run.py evaluate --out mica/.local/eval --workers 2
 ```
 
-公开示例只使用四局合成自对局，生产训练的 2,308 套牌、线上真人对局记录及账号配置分别保留在原环境。
+自对局使用 [裁判加载接口](prepared/training/node/runtime.mjs) 与 [双席会话](prepared/training/node/session.mjs)。更新可以指定 `--device cuda`，采集进程数由 `--workers` 控制。上述示例课表与生产训练的 2,308 套牌分开维护，正式胜率请以模型卡中注明的评测为准。
