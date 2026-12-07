@@ -107,6 +107,9 @@ test('unmapped visible faces remain unsupported instead of inventing a rule', ()
   native.players.alpha.cardPiles.hand = [{ uuid: 'unmapped', id: 'not-in-knowledge-pack', name: 'Unmapped', canPlay: true }];
   const projected = projectKeytekiState(native, { playerName: 'alpha', revision: 1, turn: 3 });
   assert.ok(projected.unsupported.some(x => x.startsWith('unmapped-visible-card:')));
+  const learned = projectKeytekiState(native, { playerName: 'alpha', revision: 1, turn: 3, allowUnmappedFaces: true });
+  assert.ok(learned.missingFaces.some(face => face.id === 'not-in-knowledge-pack'));
+  assert.ok(!learned.unsupported.some(reason => reason.startsWith('unmapped-visible-card:')));
 });
 
 test('EngineV3 keeps real ranking and selects public ready amber before ending the turn', () => {

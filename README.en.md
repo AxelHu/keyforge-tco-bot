@@ -5,12 +5,15 @@ Keyteki-compatible servers. It includes the strategy host, native player-view
 adapter, browser bridge, watchdog, room lifecycle and sequential game campaigns.
 
 This is a standalone extraction of the client and strategy components, including
-the static card knowledge used by the strategies. The private KeyForge rules
-engine, game server, game UI and historical match data are not included.
+the static card knowledge used by the strategies. The Mica release ships its frozen referee separately for local self-play. Online games use the remote server’s rulings.
 
 [中文说明](README.md) · [Architecture](docs/architecture.md) ·
 [Card knowledge](docs/card-knowledge.md) · [Operations](docs/operations.md) ·
 [Strategies and Elo ratings](docs/strategy-guide.md) · [International TCO and chat language](docs/international-tco.md) · [Network measurements and subsequent games](docs/international-network.md) · [Validation](docs/validation.md)
+
+## Learned policy · KF-RP Mica
+
+Mica v1.4 is a 5.17M-parameter recurrent KeyForge policy. The release includes pretrained mainline and independent cold-start checkpoints, a Keyteki inference adapter, and a four-game sample for reproducing a PPO update on CPU. The model card distinguishes fixed-opponent results from head-to-head results. [Models, evaluations and quick start](mica/README.md)
 
 ## What is included
 
@@ -164,7 +167,7 @@ Strategies are heuristics over the current observation. The remote server
 remains the authority for legality and game resolution. The default knowledge
 pack preserves all 2,546 static definitions from the predecessor catalog, `summary` text and
 `ruleInterpretations` annotations used by the strategies. These are read-only
-strategy inputs; this package does not include a local game rules engine.
+strategy inputs. Local Mica self-play uses the separate frozen referee asset.
 
 The evaluator supports a bounded set of effects. Retaining a complete card
 definition does not certify every interaction or treat unknown effects as a

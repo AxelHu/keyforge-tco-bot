@@ -17,6 +17,7 @@ import { canonical } from '../shared/canonical.js';
 import { upgradeForm } from '../knowledge/upgrade-form.js';
 import { prophecyFacts } from '../knowledge/prophecy-facts.js';
 import { resolveExternalKeytekiToken } from './keyteki-token-references.js';
+import { externalPrintedCard } from './keyteki-printed-cards.js';
 import { keytekiInfurnaceContract } from './keyteki-infurnace.js';
 import type { StrategyAdministrativeRequest } from '../ai/strategy-controller.js';
 import type {
@@ -65,6 +66,8 @@ export interface KeytekiResolvingPlaySource {
   turn: number;
 }
 export interface KeytekiProjectionOptions {
+  /** A learned seat can act on an opaque native option while recording missing public faces. */
+  allowUnmappedFaces?: boolean;
   playerName: string;
   /** Monotone transport revision, incremented only when a fresh player view is received. */
   revision: number;
@@ -92,6 +95,8 @@ export interface KeytekiProjection {
   observation: Observation;
   commands: Record<string, KeytekiCommand>;
   navigationActionIds: string[];
+  missingFaces?: { id: string; name: string; number: string; expansion?: number; type: string;
+    house: string; zone: string; seat: Seat; uuid: string; projection: 'public-facts' | 'native-only' }[];
   /** Exact public platform consent, separate from any card ability or effect text. */
   administrativeRequest?: StrategyAdministrativeRequest;
   /** These are not claims of engine parity. Compatibility defaults are disclosed here. */
@@ -408,7 +413,9 @@ function resolveDefinition(
   );
   if (candidates.length === 1) return candidates[0];
   const numbered = candidates.filter((c) => c.number === str(raw.number));
-  return numbered.length === 1 ? numbered[0] : undefined;
+  if (numbered.length === 1) return numbered[0];
+  if (candidates.length !== 0) return undefined;
+  return externalPrintedCard(raw);
 }
 /** The current native house domain, with opaque option IDs and wire bindings untouched. */
 function publicHouseChoices(me: ObjectValue): Map<string, House> {
@@ -559,6 +566,27 @@ export function projectKeytekiState(input: unknown, options: KeytekiProjectionOp
   const locations = new Map<string, string>();
   const underCards: Observation['underCards'] = [];
   const playerRaw = names.map((n) => obj(rawPlayers[n]));
+  const missingFaces: NonNullable<KeytekiProjection['missingFaces']> = [];
+  const opaqueControllers = new Map<string, Seat>();
+  function publicUnknown(r: ObjectValue, seat: Seat, zone: string, token = false): CardDefinition | undefined {
+    const kind = token && r.type === 'token creature' ? 'creature' : str(r.type);
+    const printedHouse = house(r.printedHouse) ?? house(r.house);
+    const name = str(r.name) || str(r.id);
+    const id = str(r.id) || name;
+    if (!options.allowUnmappedFaces) unsupported.add('unmapped-visible-card:' + id);
+    const spec: CardDefinition | undefined = printedHouse &&
+      (kind === 'action' || kind === 'creature' || kind === 'artifact' || kind === 'upgrade')
+      ? { id: 'external-unknown:' + id, name, number: str(r.number), house: printedHouse, kind,
+          power: nonnegative(r.powerPrinted), armor: nonnegative(r.armorPrinted),
+          amber: nonnegative(r.cardPrintedAmber), summary: '', unmodeled: true,
+          ...(token && kind === 'creature' ? {tokenReference: true} : {}) }
+      : undefined;
+    missingFaces.push({id, name, number: str(r.number), type: str(r.type), house: printedHouse ?? '',
+      ...(typeof r.expansion === 'number' ? {expansion:r.expansion} : {}),
+      uuid: str(r.uuid), seat, zone, projection: spec ? 'public-facts' : 'native-only'});
+    unknown.add('unmapped-visible-card:' + id);
+    return spec;
+  }
   function card(
     rawValue: unknown,
     seat: Seat,
@@ -573,9 +601,16 @@ export function projectKeytekiState(input: unknown, options: KeytekiProjectionOp
     // Only the locally constructed, non-physical prompt source below can carry
     // a definition already verified as a reference. Native cards always use the
     // strict card-face resolver, including its actual isToken requirement.
-    const printed = diagnosticReference ?? resolveDefinition(r, 'card');
+    const known = diagnosticReference ?? resolveDefinition(r, 'card');
+    const printed = (r.isToken === true && !known?.tokenReference ? undefined : known) ??
+      publicUnknown(r, seat, location, r.isToken === true);
     if (!printed) {
-      unsupported.add(`unmapped-visible-card:${str(r.id) || str(r.name)}`);
+      // Short card summaries may omit type or house. Keep their actual native UUID clickable.
+      rawById.set(id, r);
+      locations.set(id, location);
+      opaqueControllers.set(id, names.includes(str(r.controller)) ? names.indexOf(str(r.controller)) as Seat : seat);
+      for (const upgrade of arr(r.upgrades)) card(upgrade, seat, 'upgrades', id);
+      for (const child of arr(r.childCards)) card(child, seat, 'under', id);
       return undefined;
     }
     // The public wire explicitly reports the current attached upgrade form.
@@ -789,10 +824,10 @@ export function projectKeytekiState(input: unknown, options: KeytekiProjectionOp
         const fact = prophecyFacts.get(str(r.id));
         return (
           !str(r.uuid) ||
-          !fact ||
+          !str(r.id) || (!fact && !str(r.name)) ||
           r.type !== 'prophecy' ||
           r.facedown !== false ||
-          r.number !== fact.number ||
+          (fact !== undefined && r.number !== fact.number) ||
           typeof r.activeProphecy !== 'boolean' ||
           typeof r.canActivateProphecy !== 'boolean' ||
           !Array.isArray(r.childCards) ||
@@ -805,6 +840,9 @@ export function projectKeytekiState(input: unknown, options: KeytekiProjectionOp
     ) {
       unsupported.add(`prophecy-public-pair-schema-unsupported:${names[index]}`);
       continue;
+    }
+    for (const face of faces) {
+      if (!prophecyFacts.has(str(face.id))) publicUnknown(face, seat, 'prophecyReference');
     }
     for (let pair = 0; pair < faces.length; pair += 2) {
       const physical = faces.slice(pair, pair + 2);
@@ -1271,6 +1309,7 @@ export function projectKeytekiState(input: unknown, options: KeytekiProjectionOp
     command: KeytekiCommand,
     display?: string,
     useDescription?: LegalAction['useDescription'],
+    abilityDefinition?: string,
   ) {
     const id = JSON.stringify(action);
     if (Object.hasOwn(commands, id)) {
@@ -1291,6 +1330,7 @@ export function projectKeytekiState(input: unknown, options: KeytekiProjectionOp
       pending.options!.push({
         id: action.option,
         label: display,
+        ...(abilityDefinition ? { abilityDefinition } : {}),
         ...(source ? { source } : {}),
         ...(publicHouse ? { house: publicHouse } : {}),
       });
@@ -1331,7 +1371,7 @@ export function projectKeytekiState(input: unknown, options: KeytekiProjectionOp
       controlSource.type === 'prophecy' &&
       controlSource.facedown === false &&
       (!str(controlSource.uuid) || controlSource.uuid === requested!.prophecyUuid) &&
-      label(me.promptTitle) === prophecyFacts.get(str(binding.raw.id))!.name &&
+      label(me.promptTitle) === (prophecyFacts.get(str(binding.raw.id))?.name ?? str(binding.raw.name)) &&
       Array.isArray(control.targets) &&
       control.targets.length === 0 &&
       /^.+:0$/.test(str(control.uuid));
@@ -1494,6 +1534,13 @@ export function projectKeytekiState(input: unknown, options: KeytekiProjectionOp
       else if (b.card && cards.has(str(obj(b.card).uuid)))
         action = { kind: 'select', target: str(obj(b.card).uuid) };
     }
+    // Triggered-ability HandlerMenuPrompt uses a numeric handler argument and
+    // a face-only card summary. The argument is not the card's physical UUID.
+    const face = obj(b.card);
+    const abilityDefinition = !administrativeRequest && me.menuTitle === 'Which ability would you like to use?' &&
+      me.selectCard === false && b.text === '{{card}}' && Number.isSafeInteger(b.arg) &&
+      face.facedown !== true && str(face.id) && str(face.name) && obj(b.values).card === face.name
+      ? resolveDefinition(face) : undefined;
     // GameStartPrompt legitimately omits arg. Socket.IO serializes the frontend's undefined as null.
     const args: unknown[] = [b.arg === undefined ? null : structuredClone(b.arg), b.uuid];
     if (b.method !== undefined) args.push(b.method);
@@ -1510,8 +1557,9 @@ export function projectKeytekiState(input: unknown, options: KeytekiProjectionOp
             : {}),
         ...(intent ? { intent } : {}),
       },
-      text,
+      abilityDefinition?.name ?? text,
       useDescription,
+      abilityDefinition?.id,
     );
   }
   const promptSelection = me.selectCard === true;
@@ -1553,8 +1601,8 @@ export function projectKeytekiState(input: unknown, options: KeytekiProjectionOp
       }
     } else if (str(me.phase) === 'main' && /end turn/i.test(buttons.map((b) => label(b.text)).join(' '))) {
       for (const [id, r] of rawById) {
-        const c = cards.get(id)!;
-        if (c.controller !== you || r.canPlay !== true || r.unselectable === true || r.facedown === true)
+        const controller = cards.get(id)?.controller ?? opaqueControllers.get(id);
+        if (controller !== you || r.canPlay !== true || r.unselectable === true || r.facedown === true)
           continue;
         const location = locations.get(id);
         // These are card-entry affordances. The next server menu decides actual ability legality.
@@ -1709,11 +1757,11 @@ export function projectKeytekiState(input: unknown, options: KeytekiProjectionOp
   const tokenReferences = playerRaw.some((p) => p.tokenCard != null)
     ? (playerRaw.map((p, seat) => {
         if (p.tokenCard == null) return null;
-        const reference = resolveDefinition(obj(p.tokenCard));
-        if (!reference?.tokenReference) {
-          unsupported.add(`unmapped-token-reference:${seat}`);
-          return null;
-        }
+        const face = obj(p.tokenCard);
+        if (face.facedown === true || (!str(face.id) && !str(face.name))) return null;
+        const known = resolveDefinition(face);
+        const reference = known?.tokenReference ? known : publicUnknown(face, seat as Seat, 'tokenReference', true);
+        if (!reference?.tokenReference) return null;
         if (!Object.hasOwn(CATALOG, reference.id))
           unknown.add(`external-token-definition:${reference.id}: public-wire-only`);
         return structuredClone(reference);
@@ -1794,6 +1842,7 @@ export function projectKeytekiState(input: unknown, options: KeytekiProjectionOp
     observation,
     commands,
     navigationActionIds,
+    ...(missingFaces.length ? {missingFaces} : {}),
     ...(administrativeRequest ? { administrativeRequest } : {}),
     unknown: [...unknown].sort(),
     unsupported: [...unsupported].sort(),

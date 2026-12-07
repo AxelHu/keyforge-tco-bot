@@ -1,0 +1,38 @@
+{
+  "tag": "mica-v1.4-50824",
+  "files": {
+    "cold-6630.pt": "06b11ea94f9576e8fcc951ea2b1136a4ebe0ad76f7f31b5c22780ab2f32e9d55",
+    "cold-parent.pt": "c203a01ef83d54d7ddcf9af9d4c9c08c7acf88955cadad8471230557b21ffb12",
+    "main-49857.pt": "e29665dcd82888d733b9e1db19008613a8099778939fc3b8c92fbfbee7af71de",
+    "main-50789.pt": "a6502dee25dc2d7a7b1d0b3e0528e4c4de979b77097f009aeb40be65cc72ae39",
+    "main-parent.pt": "abfd2f9c1dc6440cd0fc2afe3772f1b9f418731ecc7063792e2bf4520ab12ac1",
+    "main-50824.pt": "f9c23d400b3b448c18de71a0773e876ecd2bcc69cb641f0c50120b7be4df8f7d",
+    "example-rollouts.zip": "c6e7716013bf5fcdba92b790ed8c974e449eba1a2bb4a5202cecbe24ad3289d4",
+    "referee-v1.4.tar.gz": "ef282d8f054d19172715c0b9414ae77839f1f42c96915debdc4be10d999bb69b"
+  },
+  "models": {
+    "main-50789": {
+      "parent": "main-parent.pt",
+      "actor": "main-50789.pt"
+    },
+    "main-49857": {
+      "parent": "main-parent.pt",
+      "actor": "main-49857.pt"
+    },
+    "cold-6630": {
+      "parent": "cold-parent.pt",
+      "actor": "cold-6630.pt"
+    },
+    "main-50824": {
+      "parent": "main-parent.pt",
+      "actor": "main-50824.pt"
+    }
+  },
+  "example": {
+    "model": "main-50789",
+    "games": 4,
+    "seed": 5078900,
+    "ready_directory": "ready-2540e963ab9d017d",
+    "asset": "example-rollouts.zip"
+  }
+}

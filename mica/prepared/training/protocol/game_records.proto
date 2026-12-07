@@ -1,0 +1,105 @@
+syntax = "proto2";
+package keyforge.training.records;
+
+message Deal {
+  repeated uint32 deck_indices = 1 [packed = true];
+  optional uint32 seed = 2;
+  optional uint32 first_player = 3;
+  optional uint32 max_commands = 4;
+  optional uint32 max_turns = 5;
+  optional uint64 policy_seed = 6;
+}
+
+message CardExposure {
+  repeated uint32 hand = 1 [packed = true];
+  repeated uint32 play = 2 [packed = true];
+  repeated uint32 delegated_play = 3 [packed = true];
+}
+
+// Three masks per card in card_ids order: offered, delegated, chosen.
+message PlayContexts {
+  repeated uint32 card_ids = 1 [packed = true];
+  repeated uint64 masks = 2 [packed = true];
+}
+
+message SearchLog {
+  message Seat { map<string, int64> counts = 1; }
+  repeated Seat seats = 1;
+}
+
+message HouseChoiceChange {
+  message Resources { repeated sint32 counts = 1 [packed = true]; }
+  optional uint32 command = 1;
+  optional uint32 turn = 2;
+  optional uint32 own_keys = 3;
+  optional uint32 enemy_keys = 4;
+  repeated uint32 houses = 5 [packed = true];
+  repeated Resources resources = 6;
+  repeated double before = 7 [packed = true];
+  repeated double after = 8 [packed = true];
+  optional uint32 chosen = 9;
+  optional double distance = 10;
+}
+
+message GuidanceDecision {
+  optional string label = 1;
+  optional string sampled = 2;
+  optional bool different = 3;
+  optional uint32 count = 4;
+}
+
+message GameRecord {
+  required uint32 game = 1;
+  required Deal spec = 2;
+  repeated uint32 decisions = 3 [packed = true];
+  optional uint32 commands = 4;
+  optional uint32 teacher_calls = 5;
+  optional string fingerprint = 6;
+  optional string stop = 7;
+  optional sint32 winner = 8 [default = -1];
+  optional double seconds = 9;
+  optional CardExposure learner_cards = 10;
+  optional PlayContexts play_contexts = 11;
+  repeated uint32 sampled = 12 [packed = true];
+  optional SearchLog search = 13;
+  optional string stop_reason = 14;
+  optional string error = 15;
+  optional uint32 attempts = 16;
+  optional string exception_type = 17;
+  optional uint32 houses = 18;
+  optional double worker_seconds = 19;
+  optional uint64 received_bytes = 20;
+  optional uint32 requests = 21;
+  optional double house_logp_change_sq = 22;
+  optional uint32 learner_labels = 23;
+  optional string opponent = 24;
+  optional uint32 house_parent_flips = 25;
+  optional uint32 house_comparison_flips = 26;
+  optional double house_comparison_total_variation = 27;
+  optional HouseChoiceChange largest_house_change = 28;
+  optional string learner_set = 29;
+  repeated GuidanceDecision audit = 30;
+  map<string, uint32> ranking = 31;
+  optional string guide_mode = 32;
+  map<string, uint32> supervision = 33;
+}
+
+message GameBatch {
+  required uint32 version = 1;
+  repeated GameRecord games = 2;
+}
+
+message TrajectoryHeader {
+  required uint32 format_version = 1;
+  required uint32 game = 2;
+  optional sint32 winner = 3 [default = -1];
+  required uint32 houses = 4;
+  repeated uint32 sampled = 5 [packed = true];
+  required uint32 teacher_calls = 6;
+  required uint32 version = 7;
+  required uint32 shard = 8;
+  required string spec_hash = 9;
+  required uint64 seed = 10;
+  optional bool self_play = 11;
+  optional Deal ranked_deal = 12;
+}

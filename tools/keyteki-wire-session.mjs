@@ -216,6 +216,7 @@ export class KeytekiWireSession {
       new Set(options.participants).size !== 2
     )
       throw Error('Configure both private-test participants');
+    this.reportedMissingFaces = new Set();
     this.options = {
       ...options,
       ...(options.publicVeilRuleContract
@@ -406,6 +407,7 @@ export class KeytekiWireSession {
       firstPlayerName: this.stream.firstPlayerName,
       sourceCardId: this.sourceCardId,
       deckLists: this.options.deckLists,
+      allowUnmappedFaces: this.options.strategy?.mode === 'local-actor',
     };
     const overlay = keytekiAdministrativeSurface(raw, this.options.playerName);
     let p = overlay ? projectKeytekiState(raw, options) : this.navigation.project(raw, options);
@@ -426,6 +428,15 @@ export class KeytekiWireSession {
         ? projectKeytekiState(raw, { ...options, revision: this.revision })
         : this.navigation.project(raw, { ...options, revision: this.revision });
     this.projection = p;
+    for (const face of p.missingFaces ?? []) {
+      const key = JSON.stringify([p.gameId, face.id, face.number, face.expansion, face.projection]);
+      if (this.reportedMissingFaces.has(key)) continue;
+      const row = {at: new Date().toISOString(), event: 'unmapped-visible-card', game: p.gameId,
+        revision: this.revision, turn: p.observation.turn, ...face};
+      if (this.options.onMissingFace) this.options.onMissingFace(row);
+      else console.warn(JSON.stringify(row));
+      this.reportedMissingFaces.add(key);
+    }
     this.frame = {
       matchId: p.gameId,
       observation: p.observation,
@@ -440,6 +451,7 @@ export class KeytekiWireSession {
       ...(p.administrativeRequest ? { administrativeRequest: p.administrativeRequest } : {}),
     };
     if (this.blocked) return this.describe();
+    if (changed && !overlay) this.options.strategy?.localActor?.observe(this.frame);
     this.administrative.observe(raw, p, sequence, this.activity);
     if (overlay || this.administrative.busy) {
       this.suspendGamePreparation();
@@ -1015,6 +1027,7 @@ export class KeytekiWireSession {
       firstPlayerName: this.stream.firstPlayerName,
       sourceCardId: this.sourceCardId,
       deckLists: this.options.deckLists,
+      allowUnmappedFaces: this.options.strategy?.mode === 'local-actor',
     };
     const overlay = keytekiAdministrativeSurface(this.latestRaw, this.options.playerName);
     this.projection = overlay

@@ -43,7 +43,9 @@ export function normalizeHumanConfig(value, { createPublic = false } = {}) {
   if (!object(self) || !/^[A-Za-z0-9_-]{3,15}$/.test(self.name ?? '') || Object.hasOwn(self, 'password'))
     fail('OWN_ACCOUNT_CONFIG');
   const ownDeck = fuzhouDeckSpec(self);
-  if (self.mode !== undefined && self.mode !== 'code') fail('PURE_CODE_SEAT_REQUIRED');
+  const mode = self.mode ?? 'code';
+  if (!['code', 'local-actor'].includes(mode)) fail('PURE_CODE_SEAT_REQUIRED');
+  if (mode === 'local-actor' && (!absolute(self.localActor?.socket) || !/^[a-f0-9]{64}$/.test(self.localActor.sha256 ?? ''))) fail('LOCAL_CHECKPOINT_REQUIRED');
   if (!object(room) || !text(room.name, 100)) fail('EXPLICIT_ROOM_NAME_REQUIRED');
   if (
     !createPublic &&
@@ -132,7 +134,7 @@ export function normalizeHumanConfig(value, { createPublic = false } = {}) {
     origin,
     gameSocketPaths: normalizeGameSocketPaths(value.gameSocketPaths),
     network: normalizeBrowserNetwork(value.network),
-    self: { name: self.name, ...ownDeck, mode: 'code', codePolicy },
+    self: { name: self.name, ...ownDeck, mode, codePolicy, ...(mode === 'local-actor' ? { localActor: { socket: self.localActor.socket, sha256: self.localActor.sha256 } } : {}) },
     room: {
       name: room.name,
       gameType: room.gameType,
@@ -192,7 +194,7 @@ export function makeOneSeatBridgeConfig(config) {
     participants: [...config.participants],
     managedSessions: true,
     ...(config.decisionEvidence ? { decisionEvidence: true, decisionEvidenceOutput: config.output } : {}),
-    players: [{ name: config.self.name, mode: 'code', codePolicy: config.self.codePolicy }],
+    players: [{ name: config.self.name, mode: config.self.mode, codePolicy: config.self.codePolicy, ...(config.self.localActor ? { localActor: config.self.localActor } : {}) }],
     ...(config.ownPublicDeckList ? { deckLists: { [config.self.name]: config.ownPublicDeckList } } : {}),
     social: config.social.enabled
       ? { ...config.social, knownBotNames: config.ownAccountNames }
@@ -229,6 +231,7 @@ const sources = [
   'tools/keyteki-browser-bridge.mjs',
   'tools/keyteki-managed-sessions.mjs',
   'tools/keyteki-wire-session.mjs',
+  'tools/keyteki-local-actor.mjs',
   'tools/keyteki-decision-evidence.mjs',
   'tools/keyteki-shared-strategy.user.js',
   'tools/keyteki-browser-bootstrap.mjs',
