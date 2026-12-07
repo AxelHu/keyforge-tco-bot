@@ -1,0 +1,571 @@
+{
+  "schema": "kf-learning-pilot-plan-v1",
+  "experiment": "kf-learning-v3-key-amber-ablation",
+  "purpose": "Prepare a public-combat encoder and compare terminal-only versus potential-shaped PPO from one shared BC checkpoint; not launched",
+  "selection": {
+    "method": "Preserve all v1 local indices and splits; append the remaining 16 admitted CotA decks in the original SHA256(experiment|UUID) order as training indices 20..35; final split 28/4/4",
+    "eligibleAdmittedCotaDecks": 36,
+    "expansion": 341,
+    "provenance": "Existing admitted public DoK CotA compositions in the frozen pool; ownership and Master Vault registration were not independently verified. Original provenance is preserved. No new source substitution.",
+    "sourcePoolSha256": "af8285a455cb57c865232c6fd41c0f3873b95244dba31758dfbd096432293586",
+    "sourceRuntimeId": "011b4418bf3d7e858a97dbfe75325a18e2360fdf5e16433bee683f1fdb9450fd",
+    "basePlanSha256": "3d710c9d1a8fd943b19902775b39fe3716b974fae650c18d54b8798dd5a03eb8",
+    "orderingExperiment": "kf-learning-pilot-20261119-v1",
+    "definitionCoverage": {
+      "trainDefinitionsBefore": 212,
+      "trainDefinitionsAfter": 278,
+      "splits": {
+        "validation": {
+          "before": {
+            "definitions": 100,
+            "unseenDefinitions": 24,
+            "unseenPhysicalCards": 27,
+            "physicalCards": 144,
+            "remainingUnseenDefinitions": [
+              "a-fair-game",
+              "annihilation-ritual",
+              "bilgum-avalanche",
+              "creeping-oblivion",
+              "deep-probe",
+              "dimension-door",
+              "duma-the-martyr",
+              "gatekeeper",
+              "gateway-to-dis",
+              "gorm-of-omm",
+              "grommid",
+              "hallowed-blaster",
+              "kindrith-longshot",
+              "mating-season",
+              "nepenthe-seed",
+              "rocket-boots",
+              "scout",
+              "sergeant-zakiel",
+              "shield-of-justice",
+              "skippy-timehog",
+              "tendrils-of-pain",
+              "the-common-cold",
+              "way-of-the-wolf",
+              "zorg"
+            ]
+          },
+          "after": {
+            "definitions": 100,
+            "unseenDefinitions": 8,
+            "unseenPhysicalCards": 9,
+            "physicalCards": 144,
+            "remainingUnseenDefinitions": [
+              "bilgum-avalanche",
+              "deep-probe",
+              "grommid",
+              "rocket-boots",
+              "scout",
+              "the-common-cold",
+              "way-of-the-wolf",
+              "zorg"
+            ]
+          }
+        },
+        "test": {
+          "before": {
+            "definitions": 107,
+            "unseenDefinitions": 25,
+            "unseenPhysicalCards": 31,
+            "physicalCards": 144,
+            "remainingUnseenDefinitions": [
+              "a-fair-game",
+              "begone",
+              "blinding-light",
+              "carlo-phantom",
+              "doorstep-to-heaven",
+              "duma-the-martyr",
+              "flaxia",
+              "francus",
+              "gateway-to-dis",
+              "hallowed-blaster",
+              "lifeward",
+              "lifeweb",
+              "martians-make-bad-allies",
+              "mushroom-man",
+              "one-stood-against-many",
+              "raiding-knight",
+              "red-hot-armor",
+              "scrambler-storm",
+              "seeker-needle",
+              "sergeant-zakiel",
+              "shield-of-justice",
+              "skippy-timehog",
+              "umbra",
+              "way-of-the-wolf",
+              "witch-of-the-wilds"
+            ]
+          },
+          "after": {
+            "definitions": 107,
+            "unseenDefinitions": 7,
+            "unseenPhysicalCards": 7,
+            "physicalCards": 144,
+            "remainingUnseenDefinitions": [
+              "begone",
+              "carlo-phantom",
+              "martians-make-bad-allies",
+              "one-stood-against-many",
+              "scrambler-storm",
+              "way-of-the-wolf",
+              "witch-of-the-wilds"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "deckSplits": {
+    "train": [
+      {
+        "localIndex": 0,
+        "sourcePoolIndex": 132,
+        "id": "3cddbe3f-e586-45b5-b41a-e98ae6534c8a",
+        "houses": [
+          "brobnar",
+          "mars",
+          "shadows"
+        ]
+      },
+      {
+        "localIndex": 1,
+        "sourcePoolIndex": 2,
+        "id": "00d9eee8-3f9b-4df8-b683-cda0c56b0c11",
+        "houses": [
+          "dis",
+          "logos",
+          "untamed"
+        ]
+      },
+      {
+        "localIndex": 2,
+        "sourcePoolIndex": 137,
+        "id": "3f135e2c-b2e5-44fe-bb98-38f76384cf62",
+        "houses": [
+          "dis",
+          "mars",
+          "shadows"
+        ]
+      },
+      {
+        "localIndex": 3,
+        "sourcePoolIndex": 402,
+        "id": "c6f865b0-db31-46ea-a8bd-0c91ccb9177e",
+        "houses": [
+          "logos",
+          "sanctum",
+          "untamed"
+        ]
+      },
+      {
+        "localIndex": 4,
+        "sourcePoolIndex": 348,
+        "id": "a6804f3c-e7b9-4d92-940b-7ae0c384ea67",
+        "houses": [
+          "logos",
+          "sanctum",
+          "untamed"
+        ]
+      },
+      {
+        "localIndex": 5,
+        "sourcePoolIndex": 287,
+        "id": "8a1241ec-9083-46ee-ae42-0725448daa70",
+        "houses": [
+          "brobnar",
+          "dis",
+          "logos"
+        ]
+      },
+      {
+        "localIndex": 6,
+        "sourcePoolIndex": 230,
+        "id": "715b19c8-d210-42fc-82a0-1b881b33cbac",
+        "houses": [
+          "brobnar",
+          "logos",
+          "untamed"
+        ]
+      },
+      {
+        "localIndex": 7,
+        "sourcePoolIndex": 443,
+        "id": "de7701f4-e842-4b7d-b400-dcccd7edbce4",
+        "houses": [
+          "dis",
+          "mars",
+          "shadows"
+        ]
+      },
+      {
+        "localIndex": 8,
+        "sourcePoolIndex": 23,
+        "id": "0acf4c66-3bad-4ad4-bef8-27b82093e32b",
+        "houses": [
+          "brobnar",
+          "mars",
+          "untamed"
+        ]
+      },
+      {
+        "localIndex": 9,
+        "sourcePoolIndex": 261,
+        "id": "7db04565-ce59-4ea2-ac2b-45cbc0f0da18",
+        "houses": [
+          "mars",
+          "shadows",
+          "untamed"
+        ]
+      },
+      {
+        "localIndex": 10,
+        "sourcePoolIndex": 365,
+        "id": "b0f9f266-4393-43f6-9f9f-7357556cbbe4",
+        "houses": [
+          "brobnar",
+          "dis",
+          "mars"
+        ]
+      },
+      {
+        "localIndex": 11,
+        "sourcePoolIndex": 11,
+        "id": "057fe4cb-71f1-4540-bfcc-e534fd9d1ca8",
+        "houses": [
+          "brobnar",
+          "dis",
+          "sanctum"
+        ]
+      },
+      {
+        "localIndex": 20,
+        "sourcePoolIndex": 262,
+        "id": "7e911db4-ef9c-4b94-b26d-6d47287f81d4",
+        "houses": [
+          "brobnar",
+          "shadows",
+          "untamed"
+        ]
+      },
+      {
+        "localIndex": 21,
+        "sourcePoolIndex": 399,
+        "id": "c5f63192-25c2-4776-838f-284ea401179b",
+        "houses": [
+          "dis",
+          "sanctum",
+          "shadows"
+        ]
+      },
+      {
+        "localIndex": 22,
+        "sourcePoolIndex": 387,
+        "id": "bcf675e2-e843-404a-8d95-d95d32250432",
+        "houses": [
+          "brobnar",
+          "sanctum",
+          "untamed"
+        ]
+      },
+      {
+        "localIndex": 23,
+        "sourcePoolIndex": 498,
+        "id": "fe747f2f-8588-4057-874f-f83c12d80389",
+        "houses": [
+          "brobnar",
+          "dis",
+          "untamed"
+        ]
+      },
+      {
+        "localIndex": 24,
+        "sourcePoolIndex": 363,
+        "id": "b01ac1ee-f9bf-41fe-94a6-f74a47ac6ddc",
+        "houses": [
+          "brobnar",
+          "dis",
+          "mars"
+        ]
+      },
+      {
+        "localIndex": 25,
+        "sourcePoolIndex": 441,
+        "id": "de0ad97e-95ba-44a8-b8c0-54fb25fc7393",
+        "houses": [
+          "brobnar",
+          "dis",
+          "logos"
+        ]
+      },
+      {
+        "localIndex": 26,
+        "sourcePoolIndex": 344,
+        "id": "a5177b49-54ea-4fb8-b751-d4679ac2b210",
+        "houses": [
+          "brobnar",
+          "sanctum",
+          "shadows"
+        ]
+      },
+      {
+        "localIndex": 27,
+        "sourcePoolIndex": 282,
+        "id": "88d32b8c-d85d-4c43-b9f2-16f05c81f9bf",
+        "houses": [
+          "dis",
+          "logos",
+          "mars"
+        ]
+      },
+      {
+        "localIndex": 28,
+        "sourcePoolIndex": 240,
+        "id": "740183e4-1a41-4591-bac3-d1350e35c37e",
+        "houses": [
+          "dis",
+          "logos",
+          "mars"
+        ]
+      },
+      {
+        "localIndex": 29,
+        "sourcePoolIndex": 80,
+        "id": "22156d37-fe6c-4643-b777-d1633455999e",
+        "houses": [
+          "dis",
+          "sanctum",
+          "untamed"
+        ]
+      },
+      {
+        "localIndex": 30,
+        "sourcePoolIndex": 29,
+        "id": "0df1dee9-6659-401e-8050-4b691105d4e5",
+        "houses": [
+          "dis",
+          "logos",
+          "untamed"
+        ]
+      },
+      {
+        "localIndex": 31,
+        "sourcePoolIndex": 364,
+        "id": "b05a8306-f688-4413-82cd-6b4a49cff721",
+        "houses": [
+          "logos",
+          "mars",
+          "sanctum"
+        ]
+      },
+      {
+        "localIndex": 32,
+        "sourcePoolIndex": 234,
+        "id": "729f1a40-eaf8-4e95-950b-714089f63bf6",
+        "houses": [
+          "brobnar",
+          "dis",
+          "sanctum"
+        ]
+      },
+      {
+        "localIndex": 33,
+        "sourcePoolIndex": 330,
+        "id": "9c0295cb-8184-4c6f-a841-37a621fb2cfe",
+        "houses": [
+          "brobnar",
+          "dis",
+          "logos"
+        ]
+      },
+      {
+        "localIndex": 34,
+        "sourcePoolIndex": 216,
+        "id": "68eef30f-7211-4768-ad20-788172a546e9",
+        "houses": [
+          "dis",
+          "shadows",
+          "untamed"
+        ]
+      },
+      {
+        "localIndex": 35,
+        "sourcePoolIndex": 347,
+        "id": "a5e48ffd-1614-44cf-bb9a-92deb622f727",
+        "houses": [
+          "mars",
+          "sanctum",
+          "untamed"
+        ]
+      }
+    ],
+    "validation": [
+      {
+        "localIndex": 12,
+        "sourcePoolIndex": 340,
+        "id": "a306e308-545d-442a-ace3-ae87b5c619d0",
+        "houses": [
+          "logos",
+          "sanctum",
+          "untamed"
+        ]
+      },
+      {
+        "localIndex": 13,
+        "sourcePoolIndex": 14,
+        "id": "0684b59d-e023-4788-9b6c-bcdb5a54c391",
+        "houses": [
+          "brobnar",
+          "dis",
+          "sanctum"
+        ]
+      },
+      {
+        "localIndex": 14,
+        "sourcePoolIndex": 182,
+        "id": "5782f357-b75b-4c5c-afe9-d097f480372f",
+        "houses": [
+          "dis",
+          "mars",
+          "untamed"
+        ]
+      },
+      {
+        "localIndex": 15,
+        "sourcePoolIndex": 167,
+        "id": "4fcd5db8-18f6-4d14-b50f-b8265dac2d0d",
+        "houses": [
+          "brobnar",
+          "mars",
+          "untamed"
+        ]
+      }
+    ],
+    "test": [
+      {
+        "localIndex": 16,
+        "sourcePoolIndex": 148,
+        "id": "43bda9a7-44b5-41b1-ac14-8eca1f7d841e",
+        "houses": [
+          "dis",
+          "sanctum",
+          "shadows"
+        ]
+      },
+      {
+        "localIndex": 17,
+        "sourcePoolIndex": 229,
+        "id": "703aaf56-87b6-42a7-82be-bb162bb3ae4e",
+        "houses": [
+          "mars",
+          "sanctum",
+          "shadows"
+        ]
+      },
+      {
+        "localIndex": 18,
+        "sourcePoolIndex": 141,
+        "id": "40253dbb-249b-447d-ad4f-c7eebd7961cd",
+        "houses": [
+          "mars",
+          "sanctum",
+          "untamed"
+        ]
+      },
+      {
+        "localIndex": 19,
+        "sourcePoolIndex": 432,
+        "id": "d7587a4b-2ca7-4d4d-b66f-13b7de3285a3",
+        "houses": [
+          "dis",
+          "logos",
+          "untamed"
+        ]
+      }
+    ]
+  },
+  "seeds": {
+    "teacherStart": 2026111900,
+    "selfPlayStart": 2026112900,
+    "validationStart": 2026113900,
+    "evaluationStart": 2026114900,
+    "modelInitialization": 20261120
+  },
+  "budget": {
+    "teacherEffectiveDecisions": 1048576,
+    "ppoEffectiveDecisionsPerArm": 1048576,
+    "maxGamesPerTrainingPhase": 32768,
+    "maxCommandsPerGame": 1200,
+    "maxTurnsPerGame": 180,
+    "maxTotalCommands": 8000000,
+    "maxWallSeconds": 64800,
+    "environmentWorkers": 1,
+    "pythonThreads": 1,
+    "checkpointRetention": 3,
+    "selectedMilestones": 10
+  },
+  "evaluation": {
+    "split": "validation",
+    "fixedOpponents": [
+      "tactical-toc-v2",
+      "tactical-style-cycle-v2"
+    ],
+    "swapDecksAndFirstPlayer": true,
+    "matrix": "../scaled/evaluation-matrix.json",
+    "checkpoints": [
+      "initial",
+      "bc",
+      "warm-terminal",
+      "warm-key-amber"
+    ],
+    "primarySelection": "sample",
+    "secondarySelection": "greedy",
+    "samplingModes": [
+      "greedy",
+      "sample"
+    ],
+    "reportedAs": "Natural wins against fixed code opponents; reward arms compare identical validation cases and shared BC origin. Smoke is separate."
+  },
+  "dataPolicy": {
+    "fullGameJsonRetained": false,
+    "rollout": "bounded transient typed tensors",
+    "longTerm": [
+      "source/schema hashes",
+      "deck/seed manifest",
+      "aggregate metrics",
+      "selected model checkpoints",
+      "game fingerprints"
+    ]
+  },
+  "initialLimitations": [
+    "Existing admitted public DoK CotA compositions; ownership and Master Vault registration remain unverified",
+    "v3 restores selected visible combat and attachment facts; it remains a compact lossy observation, not a complete card-effect representation",
+    "Whole-episode batches can exceed nominal targets; report actual counts and the shared BC preparation cost separately",
+    "The two PPO reward profiles share a v3 BC checkpoint, self-play episode schedule and all PPO settings; action trajectories may diverge",
+    "Only one initial training replicate is proposed for the first reward ablation; confirm promising differences with additional training seeds later",
+    "The original test identities and earlier v1 greedy results were inspected; this preparation does not call the test split",
+    "Existing 0.6.5 teacher has known opening heuristics; cloning does not prove their removal",
+    "Potential shaping is a hypothesis for learning efficiency; correctness tests and smoke games do not establish a win-rate improvement",
+    "This is an unstarted successor plan. The frozen three-replicate campaign continues unchanged and is assessed before another formal run"
+  ],
+  "encoder": {
+    "version": "kf-public-features-v3",
+    "globalDim": 64,
+    "cardDim": 54,
+    "actionDim": 107
+  },
+  "teacher": {
+    "policy": "tactical-toc-v2",
+    "version": "0.6.5",
+    "sourceCommit": "aa718bb10a7d7002fd4591cddda6ac5865d30d93",
+    "controlPolicy": "tactical-style-cycle-v2"
+  },
+  "preparation": {
+    "status": "prepared_not_started",
+    "predecessorPlanSha256": "7c6182e0a4077b1a78deeb066ec4b08623d304742134d0c11b21a6c8bd9b8243",
+    "currentFrozenCampaign": "../scaled/campaign.json",
+    "currentFrozenExecutionCommit": "f7115ff34d5ef828c5e04781b679317550150145"
+  }
+}

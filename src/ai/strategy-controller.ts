@@ -57,7 +57,7 @@ export interface StrategyModelProvider {
   id: string;
   choose(content: ChoiceContent, profile: DsfRequestProfile): Promise<StrategyModelReply>;
 }
-export type StrategyMode = 'code' | 'model-all' | 'model-house';
+export type StrategyMode = 'code' | 'model-all' | 'model-house' | 'local-actor';
 export interface StrategyControllerOptions {
   codePolicy: string;
   /** Optional public, preloaded strategy data; never added to frames or model input. */
@@ -65,6 +65,7 @@ export interface StrategyControllerOptions {
   explorationSeed?: number;
   mode?: StrategyMode;
   model?: StrategyModelProvider;
+  localActor?: { id: string; choose(frame: StrategyFrame, fingerprint: string): Promise<{ actionId: string; receipt: unknown }> };
   context?: 'independent' | 'rolling';
   loopGuard?: Omit<AILoopGuardOptions, 'onEvent'>;
   onLoopGuardEvent?: (event: LoopGuardEvent & { matchId: string }) => void;
@@ -186,8 +187,9 @@ export class StrategyController {
   private readonly strategyContext?: CodeStrategyContext;
   constructor(readonly options: StrategyControllerOptions) {
     this.mode = options.mode ?? 'code';
-    if (!['code', 'model-all', 'model-house'].includes(this.mode)) throw Error('Unknown strategy mode');
-    if (this.mode !== 'code' && !options.model) throw Error('Model strategy needs a configured provider');
+    if (!['code', 'model-all', 'model-house', 'local-actor'].includes(this.mode)) throw Error('Unknown strategy mode');
+    if (this.mode === 'local-actor' && !options.localActor) throw Error('Local checkpoint actor required');
+    if (this.mode.startsWith('model-') && !options.model) throw Error('Model strategy needs a configured provider');
     this.strategyContext = DOK_POLICY_IDS.some((id) => id === options.codePolicy)
       ? snapshotCodeStrategyContext(options.strategyContext)
       : undefined;
@@ -267,7 +269,7 @@ export class StrategyController {
       revision: o.revision,
       observationSha256: fingerprint,
       actionId: '',
-      strategy: this.mode === 'code' ? this.options.codePolicy : this.options.model!.id + '/' + this.mode,
+      strategy: this.options.localActor?.id ?? (this.mode === 'code' ? this.options.codePolicy : this.options.model!.id + '/' + this.mode),
       controller: 'code',
       reason: null,
       elapsedMs: 0,
@@ -283,6 +285,12 @@ export class StrategyController {
     } else if (o.legalActions.length === 1) {
       decision.actionId = o.legalActions[0].id;
       decision.controller = 'forced';
+    } else if (this.mode === 'local-actor') {
+      const reply = await this.options.localActor!.choose(frame, fingerprint);
+      if (!o.legalActions.some(entry => entry.id === reply.actionId)) throw Error('Local actor returned an illegal action');
+      decision.actionId = reply.actionId;
+      decision.controller = 'model';
+      decision.modelReceipt = reply.receipt;
     } else if (
       this.mode === 'code' ||
       (this.mode === 'model-house' && !o.legalActions.some((a) => a.action.kind === 'house'))

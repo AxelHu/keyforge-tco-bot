@@ -12,6 +12,10 @@ engine, game server, game UI and historical match data are not included.
 [Card knowledge](docs/card-knowledge.md) · [Operations](docs/operations.md) ·
 [Strategies and Elo ratings](docs/strategy-guide.md) · [International TCO and chat language](docs/international-tco.md) · [Network measurements and subsequent games](docs/international-network.md) · [Validation](docs/validation.md)
 
+## Learned policy · KF-RP Mica
+
+Mica v1.4 is a 5.17M-parameter recurrent KeyForge policy. The release includes pretrained mainline and independent cold-start checkpoints, a Keyteki inference adapter, and a four-game sample for reproducing a PPO update on CPU. The model card distinguishes fixed-opponent results from head-to-head results. [Models, evaluations and quick start](mica/README.md)
+
 ## What is included
 
 - Code strategies operating on the player's own visible information and the

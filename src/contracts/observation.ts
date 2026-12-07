@@ -501,6 +501,8 @@ export interface PendingView {
     id: string;
     label: string;
     source?: string;
+    /** Face printed on a native triggered-ability button; it need not identify a physical card. */
+    abilityDefinition?: string;
     /** Current public house-choice meaning; the option ID and native command remain unchanged. */
     house?: House;
   }[];

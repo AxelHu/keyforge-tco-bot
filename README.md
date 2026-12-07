@@ -8,6 +8,10 @@
 [卡牌知识](docs/card-knowledge.md) · [使用与恢复](docs/operations.md) ·
 [策略选单与当前、历史 Elo](docs/strategy-guide.md) · [国际服与英文聊天](docs/international-tco.md) · [线路实测与后续对局](docs/international-network.md) · [验证记录](docs/validation.md)
 
+## 学习型策略 KF-RP Mica
+
+Mica v1.4 提供约 517 万参数的循环策略、异步自对局 PPO 和福州服本机推理适配。可以下载已评测主线、独立冷启动模型或最新续训快照，离线试打一手，或用四局样本重做一次真实更新。[模型、评测和运行方法](mica/README.md)
+
 ## 包含哪些能力
 
 - 基于己方可见信息和对手公开信息的代码策略，包含 Engine V3 策略系列。

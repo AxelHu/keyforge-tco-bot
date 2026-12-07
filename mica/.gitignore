@@ -1,0 +1,4 @@
+.local/
+prepared/config.json
+prepared/bin/
+__pycache__/

@@ -1,0 +1,16 @@
+syntax = "proto2";
+package mica;
+message PrintedCard {
+  required string id = 1;
+  optional string kind = 2;
+  optional string house = 3;
+  optional int32 power = 4;
+  optional int32 armor = 5;
+  optional int32 amber = 6;
+  optional bool unmodeled = 7;
+}
+message CardIndex {
+  repeated PrintedCard cards = 1;
+  repeated string additional_ids = 2;
+  required string encoder_sha256 = 3;
+}

@@ -73,6 +73,7 @@ const token =
     previous && /^[a-f0-9]{64}$/.test(previous.token) ? previous.token : randomBytes(32).toString('hex'),
   sessions = new Map();
 let providerModule;
+const { createLocalActor } = await import('./keyteki-local-actor.mjs');
 if (config.providerModule)
   providerModule = await import(pathToFileURL(path.resolve(config.providerModule)).href);
 const strategyByName = new Map();
@@ -82,7 +83,9 @@ for (const p of config.players ?? []) {
   strategyByName.set(p.name, {
     codePolicy: p.codePolicy ?? 'tempo-v3',
     mode: p.mode ?? 'code',
-    ...(p.mode && p.mode !== 'code'
+    ...(p.mode === 'local-actor'
+      ? { localActor: createLocalActor(p.localActor) }
+      : p.mode && p.mode !== 'code'
       ? { model: await providerModule.createProvider({ playerName: p.name, mode: p.mode }) }
       : {}),
   });
@@ -95,11 +98,21 @@ const decisionEvidence =
         hostRunId: runtime?.runId ?? randomBytes(16).toString('hex'),
       })
     : null;
+const missingFaceFile = path.join(path.dirname(path.resolve(configPath)), 'unmapped-visible-cards.jsonl');
+function recordMissingFace(row) {
+  const line = JSON.stringify(row);
+  try {
+    fs.appendFileSync(missingFaceFile, line + '\n', { mode: 0o600 });
+  } catch (error) {
+    console.error('missing-face journal write failed', error.code, line);
+  }
+}
 const createSession = ({ origin, playerName }) =>
   new KeytekiWireSession({
     playerName,
     participants: config.participants,
     strategy: strategyByName.get(playerName),
+    onMissingFace: recordMissingFace,
     ...(decisionEvidence ? { onDecisionEvidence: (row) => decisionEvidence.record(row) } : {}),
     deckLists: config.deckLists,
     verifiedVeilScope: fixtureScopeFor(origin),
