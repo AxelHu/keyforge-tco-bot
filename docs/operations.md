@@ -1,6 +1,6 @@
-# 使用与恢复
+# 在 Keyteki 牌桌运行机器人
 
-本指南介绍如何在 Keyteki 兼容服务器上运行一个受控席位，假设已经完成安装和构建。公开仓包含独立运行所需的策略、静态知识、桥接和后台工具；目标站点还需兼容当前支持的登录、选牌与房间界面。浏览器归属、支持的操作系统和恢复的具体边界见[运行环境与边界](runtime-notes.md)。
+这个流程适用于手写策略和 Mica。先在 Linux 或 WSL 中安装客户端与 Chromium，再用自己的账号配置席位。只想先让 Mica 在本机选一步，可以直接运行模型示例。[客户端安装](runtime-notes.md#安装) · [Mica 离线试玩](../mica/README.md#离线试打一手)
 
 ## 1. 选择策略并创建本地配置
 
@@ -12,7 +12,7 @@ node bin/kf-auto.mjs strategies list --all
 node bin/kf-auto.mjs strategies show tactical-style-engine-v3
 ```
 
-默认展示 Engine V3、ToC V2、Cycle V2、Effects V4、Control V2 五项，默认策略保持 Engine V3。完整列表保留原项目的全部 89 个注册 ID，包含专项、实验和历史策略；`--json` 可输出供脚本使用的数据。选单不连接服务器、不打开浏览器、不修改已有配置。用途和历史 Elo 见[策略指南](strategy-guide.md)。
+默认展示 Engine V3、ToC V2、Cycle V2、Effects V4、Control V2 五项，默认策略保持 Engine V3。完整列表共 92 项，包含专项、实验和历史策略；`--json` 可输出供脚本使用的数据。选单不连接服务器、不打开浏览器、不修改已有配置。用途和历史 Elo 见[策略指南](strategy-guide.md)。
 
 填写自己的服务器、账号，以及服务器选牌界面使用的牌组 ID：
 
@@ -32,9 +32,11 @@ node bin/kf-auto.mjs init \
 
 origin 必须是精确的 HTTP(S) 源地址。服务器牌组 ID 不一定是 Master Vault UUID。如果部署的游戏 socket 位于另一个 origin，使用 `--game-socket-path` 显式提供每一个完整的 HTTP(S) socket 路径；默认只允许同源连接。包中没有内置前身使用的服务器地址。
 
-这些入口运行代码策略，不需要语言模型密钥。牌桌聊天默认关闭。国际服 `thecrucible.online` 默认使用英文聊天与故障说明，可用 `init --chat-language en` 明确写入；其他部署保持中文默认。启用模型聊天和国际服验收状态见[国际服说明](international-tco.md)。`ownAccountNames` 应列出自己拥有的全部账号，方便匹配时排除。
+默认配置使用手写策略。要改用 Mica，先启动模型服务，再把上述配置的 `self.mode` 改为 `local-actor`，并在 `self.localActor` 填入套接字路径和对应权重的 SHA-256。两个模式共用后续的预检查、开房与入座命令。[Mica 席位配置示例](../mica/README.md#接入-keyteki-和福州服)
 
-尚未启动的席位配置可以直接修改 `self.codePolicy`，然后重新预检查；全部 89 个注册 ID 均可选择，未注册的 ID 会在配置校验阶段拒绝。不要在已经开始的 campaign 上热改策略，它绑定了配置摘要和已有记录。需要更换时，准备新的配置与输出目录，并保留原尝试的未解决状态。
+牌桌聊天默认关闭。国际服 `thecrucible.online` 默认使用英文聊天与故障说明，可用 `init --chat-language en` 明确写入；其他部署保持中文默认。启用模型聊天和国际服验收状态见[国际服说明](international-tco.md)。`ownAccountNames` 应列出自己拥有的全部账号，方便匹配时排除。
+
+尚未启动的席位配置可以直接修改 `self.codePolicy`，然后重新预检查；全部 92 个手写策略 ID 均可选择，未注册的 ID 会在配置校验阶段拒绝。不要在已经开始的 campaign 上热改策略，它绑定了配置摘要和已有记录。需要更换时，准备新的配置与输出目录，并保留原尝试的未解决状态。
 
 ## 2. 检查配置
 

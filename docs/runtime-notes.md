@@ -1,6 +1,6 @@
 # 运行环境与边界
 
-本包包含本机策略宿主、玩家视角适配器、浏览器桥接、单席启动器、看门狗、连续对局监督器和有明确适用条件的恢复工具。它不运行本地 KeyForge 规则服务器或竞技场。策略从观察到的原生动作中选择，远端服务器负责实际对局。
+本页介绍在线席位的浏览器、后台进程和恢复机制。在线规则由目标服务器结算，本机运行手写策略或 Mica 推理服务。离线自对局使用随模型发布的独立裁判。[Mica 训练环境](../mica/README.md)
 
 自动 UI 流程已在福州服和国际服 TCO 做过分阶段实测，包括自有私房与按实际源码分别记录的真人对局。2026-11-17 起，维护测试以福州服和自有账号为主，国际服真人公开匹配暂停；适配和英文聊天配置保留。各版本的覆盖范围见[验证记录](validation.md)和[国际服说明](international-tco.md)。配置 origin 本身不证明另一部署的登录、选牌、房间或游戏节点界面兼容；原生界面变化或缺乏支持时，程序会停止绑定，不会猜测房间、账号、牌组或动作。
 
@@ -9,6 +9,8 @@
 当前运行时支持 Linux、Node 22.12–24.x、带 `fcntl` 的 Python 3 和 Chromium。托管进程信号需要 Python/Linux 的 `pidfd_open` 与 `pidfd_send_signal`；能力不可用或身份无法核实时，不会降级为可能被复用的裸 PID。
 
 ```sh
+git clone https://github.com/AxelHu/keyforge-tco-bot.git
+cd keyforge-tco-bot
 npm ci
 npm run build
 npx playwright install chromium

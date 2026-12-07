@@ -2,7 +2,7 @@
   "name": "keyforge-tco-bot",
   "version": "0.6.6",
   "private": true,
-  "description": "面向 Keyteki/TCO 的代码策略、完整静态知识与浏览器自动打牌工具。",
+  "description": "面向 Keyteki 牌桌的 KeyForge 机器人，提供手写策略、KF-RP Mica 神经网络和自对局强化学习训练。",
   "type": "module",
   "engines": {
     "node": ">=22.12 <25"
